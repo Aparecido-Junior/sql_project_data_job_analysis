@@ -1,49 +1,51 @@
 # Introduction
-📊 Dive into the data job market! Focusing on data analyst roles, this project explores 💰 top-paying jobs, 🔥 in-demand skills, and 📈 where high demand meets high salary in data analytics in two countries, Australia and Brasil. 
+📊 Dive into the data job market! Focusing on data analyst roles, this project explores 💰 top-paying jobs, 🔥 in-demand skills, and 📈 where high demand meets high salary in data analytics, using 2023 job postings data.
     
      
 # Background
-Driven by a quest to navigate the data scenario job market more effectively , this project was born from a desire to pinpoint top-paid 💰 and in-demand skills 📊, streamlining others' work to find optimal jobs 🎯.
+Driven by a quest to navigate the data scenario job market more effectively, this project was born from a desire to pinpoint top-paid 💰 and in-demand skills 📊, streamlining others' work to find optimal jobs 🎯.
 
 
 ## The questions I wanted to answer through my SQL queries were:
 1. What are the top-paying jobs?
 2. What are the skills required for these top-paying roles?
-3. What are the most in-demand for data roles?
+3. What are the most in-demand skills for data analysts?
 4. What are the top skills based on salary?
 5. What are the most optimal skills to learn?
 
 # Tools I used
-For my deep dieve into the data analyst job market, I harnessed the power of several key tools:
+For my deep dive into the data analyst job market, I harnessed the power of several key tools:
 
 - **SQL**: The backbone of my analysis, allowing me to query the database and unearth critical insights.
 - **PostgreSQL**: The chosen database management system, ideal for handling the job posting data.
-- **Visual Studio Code**: My go-to for database management and executing SQl queries.
-- **Git & Github**: Essetial for version control and sharing my SQL scripts and analysis, ensuring collaboration and project tracking.
+- **Visual Studio Code**: My go-to for database management and executing SQL queries.
+- **Git & Github**: Essential for version control and sharing my SQL scripts and analysis, ensuring collaboration and project tracking.
 
 # The Analysis
 Each query for this project aimed at investigating specific aspects of the data analyst job market📊. Here's how I approached each question 🔍:
 
 ### 1. Top Paying Data Analyst Jobs
-To identify the highest-paying roles, I filtered data analyst positions by average yearly salary and location, focusing on remote jobs. This query highlights the high-paying opportunities in Australia and Brasil .
+To identify the highest-paying roles, I filtered Data Analyst positions by average yearly salary, focusing on remote jobs (location = 'Anywhere'). This query highlights the highest-paying remote opportunities in the field.
 
 ```sql
-SELECT job_id,
-       job_title_short,
-       job_location,
-       job_schedule_type,
-       salary_year_avg,
-       job_posted_date,
-       cd.name AS company_name
+SELECT jf.job_id,
+       jf.job_title,
+       jf.job_title_short,
+       jf.job_location,
+       jf.job_schedule_type,
+       jf.salary_year_avg,
+       jf.job_posted_date,
+       cd.name
 FROM   job_postings_fact jf
        LEFT JOIN company_dim cd
               ON jf.company_id = cd.company_id
-WHERE  job_location IN ( 'Australia', 'Brazil' )
+WHERE  job_title_short = 'Data Analyst'
+       AND job_location = 'Anywhere'
        AND salary_year_avg IS NOT NULL
 ORDER  BY salary_year_avg DESC
-LIMIT  10; 
+LIMIT  10;
 ```
-![image alt](https://github.com/Aparecido-Junior/sql_project_data_job_analysis/blob/195d2801f7c80bfdfec8e0462054f9a03518ca70/1.%20Top%20Paying%20Data%20Analyst%20Jobs.png)
+![Top Paying Data Analyst Jobs](assets/1.%20Top%20Paying%20Data%20Analyst%20Jobs.png)
 _Bar graph visualizing the salary for the top 10 salaries for data analysts; ChatGPT generated this graph from my SQL query results_
 
 ### Key Insights from the Job Data 📊
@@ -54,34 +56,36 @@ _Bar graph visualizing the salary for the top 10 salaries for data analysts; Cha
 
 - Competitive Salaries Across Industries – Companies like Pinterest ($232K), UCLA Health ($217K), and SmartAsset ($205K) show that tech, healthcare, and finance offer strong compensation for data roles.
 
-### 2. skills required for the top-paying roles
+### 2. Skills Required for the Top-Paying Roles
 
 To understand what skills are required for the top-paying jobs, I joined the job postings with the skills data, providing insights into what employers value for high-compensation roles.
 
 ```sql
-WITH top_job_location AS
+WITH top_paying_jobs AS
 (
-          SELECT    job_id,
-                    job_title_short,
-                    salary_year_avg,
-                    cd.NAME AS company_name
+          SELECT    jf.job_id,
+                    jf.job_title,
+                    jf.job_title_short,
+                    jf.salary_year_avg,
+                    cd.NAME
           FROM      job_postings_fact jf
           LEFT JOIN company_dim cd
           ON        jf.company_id = cd.company_id
-          WHERE     job_location IN ('Australia',
-                                     'Brazil')
+          WHERE     job_title_short = 'Data Analyst'
+          AND       job_location = 'Anywhere'
           AND       salary_year_avg IS NOT NULL
-          ORDER BY  salary_year_avg limit 10 )
-SELECT     jl.*,
-           sd.skills
-FROM       top_job_location jl
-INNER JOIN skills_job_dim sjd
-ON         jl.job_id = sjd.job_id
-INNER JOIN skills_dim sd
-ON         sjd.skill_id = sd.skill_id
-ORDER BY   company_name;
+          ORDER BY  salary_year_avg DESC limit 10 )
+SELECT top_paying_jobs.*
+           ,
+           skills_dim.skills
+FROM       top_paying_jobs
+INNER JOIN skills_job_dim
+ON         top_paying_jobs.job_id = skills_job_dim.job_id
+INNER JOIN skills_dim
+ON         skills_job_dim.skill_id = skills_dim.skill_id
+ORDER BY   salary_year_avg DESC;
 ```
-![image alt](https://github.com/Aparecido-Junior/sql_project_data_job_analysis/blob/473b267a2e2c31b03d1f636cc44179e61123f559/2.%20skills%20required%20for%20the%20top-paying%20roles.png)
+![skills required for the top-paying roles](assets/2.%20skills%20required%20for%20the%20top-paying%20roles.png)
 _Bar graph visualizing the count of skills for the top 10 paying jobs for data analysts; ChatGPT generated this graph from my SQL query results_
 
 Here's the breakdown of the most demanded skills for the top 10 highest paying data analyst jobs in 2023:
@@ -99,18 +103,20 @@ Here's the breakdown of the most demanded skills for the top 10 highest paying d
 This query helped identify the skills most frequently requested in job postings, directing focus to areas with high demand.
 
 ```sql
-select
-    sd.skills,
-    count(sjd.job_id) as qtd
-from job_postings_fact jf
-inner join skills_job_dim sjd on jf.job_id = sjd.job_id
-inner join skills_dim sd on sjd.skill_id = sd.skill_id
-where job_location in ('Australia','Brasil')
-group by skills
-ORDER BY qtd DESC
-limit 5;
+-- Data Analyst
+SELECT skills,
+       Count(skills) AS demand
+FROM   job_postings_fact
+       INNER JOIN skills_job_dim
+               ON job_postings_fact.job_id = skills_job_dim.job_id
+       INNER JOIN skills_dim
+               ON skills_job_dim.skill_id = skills_dim.skill_id
+WHERE  job_title_short = 'Data Analyst'
+GROUP  BY skills
+ORDER  BY demand DESC
+LIMIT  5;
 ```
-![In-Demand Skills for Data Analysts](https://github.com/Aparecido-Junior/sql_project_data_job_analysis/blob/83a1570e7393eed0ae5a299e58f88a464b4f6310/3.%20In-Demand%20Skills%20for%20Data%20Analysts.png)
+![In-Demand Skills for Data Analysts](assets/3.%20In-Demand%20Skills%20for%20Data%20Analysts.png)
 
 _Table of the demand for the top 5 skills in data analyst job postings_
 
@@ -121,29 +127,27 @@ _Table of the demand for the top 5 skills in data analyst job postings_
 
 - Excel & Python Are Key Competitors – Excel (67,031) and Python (57,326) follow closely, proving that both traditional spreadsheet skills and programming knowledge are highly valuable.
 
-- Data Visualization is Critical – Tableau (46,554) and Power BI (39,468) highlight the need for strong data storytelling and dashboard creation, making isualization tools crucial for career growth.
+- Data Visualization is Critical – Tableau (46,554) and Power BI (39,468) highlight the need for strong data storytelling and dashboard creation, making visualization tools crucial for career growth.
 
 ### 4. Skills Based on Salary
 
 Exploring the average salaries associated with different skills revealed which skills are the highest paying.
 
 ```sql
-select
-    sd.skills,
-    round(avg(salary_year_avg),0) as avg_salary
-from job_postings_fact jf
-inner join skills_job_dim sjd on jf.job_id = sjd.job_id
-inner join skills_dim sd on sjd.skill_id = sd.skill_id
-where 
-  salary_year_avg is not null 
-  and job_location in ('Brasil','Australia')
-group by 
-  skills
-ORDER BY 
-  avg_salary DESC
-limit 25;
+SELECT skills,
+       Round(Avg(salary_year_avg), 0) AS avg_salary
+FROM   job_postings_fact
+       INNER JOIN skills_job_dim
+               ON job_postings_fact.job_id = skills_job_dim.job_id
+       INNER JOIN skills_dim
+               ON skills_job_dim.skill_id = skills_dim.skill_id
+WHERE  salary_year_avg IS NOT NULL
+       AND job_title_short = 'Data Analyst'
+GROUP  BY skills
+ORDER  BY avg_salary DESC
+LIMIT  25;
 ```
-![Skills Based on Salary](https://github.com/Aparecido-Junior/sql_project_data_job_analysis/blob/62d3fb9af98ae8b2e194bf52650ca9b9f7816e4c/4.%20Skills%20Based%20on%20Salary.png)
+![Skills Based on Salary](assets/4.%20Skills%20Based%20on%20Salary.png)
 
 _Table of the average salary for the top 10 paying skills for data analysts_
 
@@ -160,41 +164,23 @@ _Table of the average salary for the top 10 paying skills for data analysts_
 Combining insights from demand and salary data, this query aimed to pinpoint skills that are both in high demand and have high salaries, offering a strategic focus for skill development.
 
 ```sql
- WITH top_skill AS
-(
-           SELECT     skills,
-                      sd.skill_id,
-                      Count(sjd.job_id) AS qtd
-           FROM       job_postings_fact jf
-           INNER JOIN skills_job_dim sjd
-           ON         jf.job_id = sjd.job_id
-           INNER JOIN skills_dim sd
-           ON         sjd.skill_id = sd.skill_id
-           WHERE      salary_year_avg IS NOT NULL
-           GROUP BY   sd.skill_id ), top_salaries AS
-(
-           SELECT     sd.skill_id,
-                      Round(Avg(salary_year_avg),0) AS avg_salary
-           FROM       job_postings_fact jf
-           INNER JOIN skills_job_dim sjd
-           ON         jf.job_id = sjd.job_id
-           INNER JOIN skills_dim sd
-           ON         sjd.skill_id = sd.skill_id
-           WHERE      salary_year_avg IS NOT NULL
-           GROUP BY   sd.skill_id )
-SELECT top_skill.skill_id
-           ,
-           top_skill.skills,
-           qtd,
-           avg_salary
-FROM       top_skill
-INNER JOIN top_salaries
-ON         top_skill.skill_id = top_salaries.skill_id
-WHERE      qtd > 10
-ORDER BY   avg_salary DESC,
-           qtd DESC limit 25;
+SELECT skills,
+       Count(skills)                  AS demand,
+       Round(Avg(salary_year_avg), 0) AS avg_salary
+FROM   job_postings_fact
+       INNER JOIN skills_job_dim
+               ON job_postings_fact.job_id = skills_job_dim.job_id
+       INNER JOIN skills_dim
+               ON skills_job_dim.skill_id = skills_dim.skill_id
+WHERE  job_title_short = 'Data Analyst'
+       AND salary_year_avg IS NOT NULL
+GROUP  BY skills
+HAVING Count(skills) > 10
+ORDER  BY avg_salary DESC,
+          demand DESC
+LIMIT  25;
 ```
-![image alt](https://github.com/Aparecido-Junior/sql_project_data_job_analysis/blob/0ef7e2cbaa3e4f51470115f8446207e348a4e12f/5.%20Most%20Optimal%20Skills%20to%20Learn.png)
+![Most Optimal Skills to Learn](assets/5.%20Most%20Optimal%20Skills%20to%20Learn.png)
 
 _Table of the most optimal skills for data analyst sorted by salary_
 ### 1️⃣ Top Skills with the Best Salary & Demand 🚀
@@ -224,7 +210,7 @@ From the analysis, several general insights emerged:
 
 4. Skills with Higher Salaries: Specialized skills, such as SVN and Solidity, are associated with the highest average salaries, indicating a premium on niche expertise.
 
-5. Optimal Skills for Job Market Value: SQL leads in demand and offers for a high average salary, positioning it as one of the most optimal skills for data analysts to learn to maximize their market value.
+5. Optimal Skills for Job Market Value: SQL leads in demand and offers a high average salary, positioning it as one of the most optimal skills for data analysts to learn to maximize their market value.
 
 ### Closing Thoughts
 
