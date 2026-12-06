@@ -45,7 +45,7 @@ WHERE  job_title_short = 'Data Analyst'
 ORDER  BY salary_year_avg DESC
 LIMIT  10;
 ```
-![Top Paying Data Analyst Jobs](assets/1.%20Top%20Paying%20Data%20Analyst%20Jobs.png)
+![Top Paying Data Analyst Jobs](assets/1_top_paying_jobs.png)
 _Bar graph visualizing the salary for the top 10 salaries for data analysts; ChatGPT generated this graph from my SQL query results_
 
 ### Key Insights from the Job Data 📊
@@ -85,7 +85,7 @@ INNER JOIN skills_dim
 ON         skills_job_dim.skill_id = skills_dim.skill_id
 ORDER BY   salary_year_avg DESC;
 ```
-![skills required for the top-paying roles](assets/2.%20skills%20required%20for%20the%20top-paying%20roles.png)
+![skills required for the top-paying roles](assets/2_top_paying_jobs_skills.png)
 _Bar graph visualizing the count of skills for the top 10 paying jobs for data analysts; ChatGPT generated this graph from my SQL query results_
 
 Here's the breakdown of the most demanded skills for the top 10 highest paying data analyst jobs in 2023:
@@ -116,7 +116,7 @@ GROUP  BY skills
 ORDER  BY demand DESC
 LIMIT  5;
 ```
-![In-Demand Skills for Data Analysts](assets/3.%20In-Demand%20Skills%20for%20Data%20Analysts.png)
+![In-Demand Skills for Data Analysts](assets/3_top_demand_skills.png)
 
 _Table of the demand for the top 5 skills in data analyst job postings_
 
@@ -147,7 +147,7 @@ GROUP  BY skills
 ORDER  BY avg_salary DESC
 LIMIT  25;
 ```
-![Skills Based on Salary](assets/4.%20Skills%20Based%20on%20Salary.png)
+![Skills Based on Salary](assets/4_top_paying_skills.png)
 
 _Table of the average salary for the top 10 paying skills for data analysts_
 
@@ -180,7 +180,7 @@ ORDER  BY avg_salary DESC,
           demand DESC
 LIMIT  25;
 ```
-![Most Optimal Skills to Learn](assets/5.%20Most%20Optimal%20Skills%20to%20Learn.png)
+![Most Optimal Skills to Learn](assets/5_optimal_skills.png)
 
 _Table of the most optimal skills for data analyst sorted by salary_
 ### 1️⃣ Top Skills with the Best Salary & Demand 🚀
